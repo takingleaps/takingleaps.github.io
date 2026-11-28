@@ -40,8 +40,8 @@
   @keyframes blink{50%{opacity:0}}
   /* ---- hero: night sky scene ---- */
   .hero{
-    position:relative; overflow:hidden;
-    background:linear-gradient(#141b3d 0%, #1b2350 55%, #2a2a6a 100%);
+    position:relative; overflow:hidden; z-index:0;
+    background:radial-gradient(ellipse 75% 55% at 50% 0%, rgba(248,216,0,.14), transparent 70%), linear-gradient(#141b3d 0%, #1b2350 55%, #2a2a6a 100%);
     border:4px solid #000; box-shadow:8px 8px 0 #000;
     padding:22px 18px 0; margin:0 0 22px; color:var(--snow);
   }
@@ -50,6 +50,8 @@
   .twinkle-star:nth-child(3n){animation-delay:.45s}
   .twinkle-star:nth-child(4n){animation-delay:.9s}
   .twinkle-star:nth-child(5n){animation-delay:.2s; width:5px; height:5px}
+  .twinkle-star.big{width:9px; height:9px}
+  .twinkle-star.tiny{width:4px; height:4px}
   @keyframes starBlink{0%,100%{opacity:1; transform:scale(1)}50%{opacity:.05; transform:scale(.4)}}
   .elf-stage{position:absolute; left:0; right:0; bottom:8px; height:64px; overflow:hidden; pointer-events:none; z-index:2}
   .elf-duel{position:absolute; bottom:0; width:34px; height:44px}
@@ -67,6 +69,16 @@
   .ball-b{animation:throwLeft 5.6s linear infinite; animation-delay:-2.8s}
   @keyframes throwRight{0%{left:8%; transform:translateY(0); opacity:1}25%{left:50%; transform:translateY(-30px); opacity:1}44%{left:90%; transform:translateY(0); opacity:1}50%{left:90%; transform:translateY(0) scale(1.8); opacity:0}51%,100%{left:8%; transform:translateY(0); opacity:0}}
   @keyframes throwLeft{0%{left:90%; transform:translateY(0); opacity:1}25%{left:50%; transform:translateY(-30px); opacity:1}44%{left:8%; transform:translateY(0); opacity:1}50%{left:8%; transform:translateY(0) scale(1.8); opacity:0}51%,100%{left:90%; transform:translateY(0); opacity:0}}
+  .penguin{position:absolute; bottom:0; width:24px; height:30px; z-index:1; animation:penguinWalk 18s steps(24) infinite}
+  .penguin svg{width:24px; height:30px; image-rendering:pixelated; shape-rendering:crispEdges; animation:penguinBob .3s steps(2) infinite}
+  @keyframes penguinBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  @keyframes penguinWalk{
+    0%{left:30%; transform:scaleX(1)}
+    49.9%{left:64%; transform:scaleX(1)}
+    50%{left:64%; transform:scaleX(-1)}
+    99.9%{left:30%; transform:scaleX(-1)}
+    100%{left:30%; transform:scaleX(1)}
+  }
   .big-tree{position:absolute; right:14px; bottom:8px; width:118px; height:150px; z-index:1; image-rendering:pixelated; shape-rendering:crispEdges}
   .big-tree .tree-light{animation:twinkle 1s steps(2) infinite}
   .big-tree .tree-light:nth-child(2){animation-delay:.3s} .big-tree .tree-light:nth-child(3){animation-delay:.6s}
@@ -74,13 +86,13 @@
   .hero .moon{
     position:absolute; right:18px; top:16px; width:52px; height:52px;
     background:var(--gold); border:4px solid #000;
-    box-shadow:inset -8px -8px 0 #e8b800;
+    box-shadow:0 0 0 4px rgba(248,216,0,.16), 0 0 0 10px rgba(248,216,0,.07), inset -8px -8px 0 #e8b800;
     image-rendering:pixelated;
   }
   .hero .moon::after{content:""; position:absolute; left:8px; top:10px; width:8px; height:8px; background:#c8a800; box-shadow:18px 12px 0 #c8a800, 6px 26px 0 #c8a800}
   h1{
     font-family:"Press Start 2P", monospace; font-size:clamp(28px, 8.5vw, 44px);
-    line-height:1.25; margin:0 0 14px; color:#fff; text-shadow:4px 4px 0 #000, 8px 8px 0 rgba(232,56,0,.55);
+    line-height:1.25; margin:0 0 14px; color:#fff; text-shadow:4px 4px 0 #000, 8px 8px 0 rgba(232,56,0,.55), 0 0 26px rgba(248,216,0,.35);
     overflow-wrap:break-word;
   }
   h1 .red{color:#ff5a2a}
@@ -106,6 +118,33 @@
   }
   .rudolph{animation:rudolph 0.9s steps(2) infinite}
   @keyframes rudolph{50%{opacity:.25}}
+  /* Big snow monster in the background: patrols the middle of the hero,
+     walks with a snap-step waddle, and every 12 s (in time with the
+     sleigh flyover) it hops, throws both arms up, and lobs a snowball
+     at Santa. The patrol is timed so the swat lands when the sleigh
+     is overhead on the left, around 50% of the 12 s loop. */
+  .snow-monster{--walk-l:34%; --walk-r:68%; position:absolute; left:50%; bottom:6px; width:190px; height:253px; margin-left:-95px; z-index:-1; pointer-events:none; image-rendering:pixelated; shape-rendering:crispEdges; animation:monsterWalk 12s ease-in-out infinite, monsterSwat 12s ease-in-out infinite}
+  .snow-monster svg{width:190px; height:253px; image-rendering:pixelated; shape-rendering:crispEdges; animation:monsterStep .55s steps(2) infinite}
+  @keyframes monsterWalk{0%{left:var(--walk-r)}50%{left:var(--walk-l)}100%{left:var(--walk-r)}}
+  @keyframes monsterSwat{0%,46%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-18px) rotate(-2.5deg)}57%,100%{transform:translateY(0) rotate(0deg)}}
+  @keyframes monsterStep{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-6px) rotate(1.4deg)}}
+  .snow-monster .arm-l, .snow-monster .arm-r{transform-box:fill-box; transform-origin:50% 0%}
+  .snow-monster .arm-l{animation:swatArmL 12s ease-in-out infinite}
+  .snow-monster .arm-r{animation:swatArmR 12s ease-in-out infinite}
+  @keyframes swatArmL{0%,46%{transform:rotate(0deg)}50%{transform:rotate(-62deg)}57%,100%{transform:rotate(0deg)}}
+  @keyframes swatArmR{0%,46%{transform:rotate(0deg)}50%{transform:rotate(62deg)}57%,100%{transform:rotate(0deg)}}
+  .monster-ball{position:absolute; left:84%; top:47%; width:14px; height:14px; background:#fff; border:3px solid #000; opacity:0; pointer-events:none; animation:monsterThrow 12s ease-in-out infinite}
+  .monster-ball::after{content:""; position:absolute; left:2px; top:2px; width:4px; height:4px; background:#dfe6ff}
+  @keyframes monsterThrow{
+    0%,38%{opacity:0; transform:translate(0,0)}
+    42%{opacity:1; transform:translate(0,0)}
+    46%{opacity:1; transform:translate(-8px,12px)}
+    50%{opacity:1; transform:translate(-40px,-120px)}
+    56%{opacity:1; transform:translate(-90px,-220px)}
+    60%{opacity:0; transform:translate(-110px,-250px)}
+    61%,100%{opacity:0; transform:translate(0,0)}
+  }
+  @media (max-width:420px){.snow-monster{--walk-r:60%; width:110px; height:147px; margin-left:-55px; bottom:4px} .snow-monster svg{width:110px; height:147px} .monster-ball{width:10px; height:10px; border-width:2px}}
   .ground{
     display:block; width:calc(100% + 36px); margin:0 -18px; height:74px;
   }
@@ -138,7 +177,7 @@
   button{
     min-height:56px; padding:14px 16px; font-family:"Press Start 2P", monospace; font-size:12px; line-height:1.5;
     border:4px solid #000; background:var(--red); color:#fff; cursor:pointer; width:100%; margin-top:14px;
-    box-shadow:0 6px 0 #000; text-transform:uppercase;
+    box-shadow:0 6px 0 #000; text-transform:uppercase; touch-action:manipulation;
   }
   button:active{transform:translateY(4px); box-shadow:0 2px 0 #000}
   .start-button{width:auto; min-width:220px; margin:16px 0 8px; background:var(--red); animation:startPulse 1.6s ease-in-out infinite}
@@ -148,20 +187,34 @@
   .card{animation:cardIn .4s steps(4) backwards}
   .topbar{display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; max-width:680px; margin:0 auto 14px; padding:8px 12px; background:#141b3d; border:4px solid #000; box-shadow:8px 8px 0 #000; color:#dfe6ff; position:relative; z-index:2}
   .topbar #auth-status{margin:0; font-size:18px; color:#dfe6ff; flex:1 1 200px}
-  .topbar #auth-form:not(.hidden){display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; flex:2 1 320px}
-  .topbar #auth-form label{display:none}
-  .topbar #auth-form input{width:auto; flex:1 1 130px; min-width:130px; max-width:210px; min-height:42px; font-size:19px; padding:8px 10px; margin:0}
-  .topbar #auth-form button{width:auto; margin:0; min-height:42px; padding:8px 12px; font-size:10px}
-  .topbar #auth-password-row:not(.hidden){display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px}
-  .topbar #auth-code-row:not(.hidden){display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px}
-  .topbar #auth-code-row input{flex:1 1 120px}
   .topbar #auth-set-password:not(.hidden){display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px}
   .topbar #auth-set-password label{display:none}
   .topbar #auth-set-password input{flex:1 1 130px; min-width:130px; max-width:210px; min-height:42px; font-size:19px; padding:8px 10px; margin:0}
   .topbar #auth-set-password button{width:auto; margin:0; min-height:42px; padding:8px 12px; font-size:10px}
   .topbar #auth-change-password, .topbar #auth-signout-button{width:auto; margin:0; min-height:42px; padding:8px 12px; font-size:10px}
   .topbar .link-button{color:#ffd700; margin:0; padding:8px 4px}
-  .topbar #auth-message{margin:0; font-size:16px; color:#dfe6ff; flex-basis:100%}
+  .topbar #auth-top-message{margin:0; font-size:16px; color:#dfe6ff; flex-basis:100%}
+  /* ---- login card (logged-out view): same pixel-card look as the rest of the app ---- */
+  .auth-card{
+    background:var(--card); border:4px solid #000; box-shadow:8px 8px 0 #000;
+    padding:20px 16px; margin:0 0 22px; position:relative;
+    animation:cardIn .4s steps(4) backwards;
+  }
+  .auth-card::before{
+    content:""; position:absolute; left:-4px; top:-4px; width:28px; height:8px;
+    background:var(--gold); border:4px solid #000; border-left:0; border-top:0;
+  }
+  .auth-card .auth-gift{display:flex; justify-content:center; margin:2px 0 8px}
+  .auth-card .auth-gift svg{width:56px; height:56px; image-rendering:pixelated; shape-rendering:crispEdges}
+  .auth-card .level, .auth-card h2, .auth-card .auth-tag{text-align:center}
+  .auth-card .auth-tag{color:var(--muted)}
+  .auth-card #auth-message{margin:0}
+  .auth-card #auth-message:not(:empty){margin-top:14px}
+  .auth-divider{display:flex; align-items:center; gap:10px; margin:20px 0 4px; font-family:"Press Start 2P", monospace; font-size:10px; color:var(--muted); text-transform:uppercase}
+  .auth-divider::before, .auth-divider::after{content:""; flex:1; border-top:3px solid #000}
+  .auth-links{display:flex; flex-wrap:wrap; gap:2px 20px; justify-content:space-between}
+  .auth-steps{color:var(--muted)}
+  @media (min-width:900px){.auth-card{margin-bottom:0}}
   @keyframes cardIn{from{transform:translateY(12px)}to{transform:translateY(0)}}
   .gift-thumb{transition:transform .2s steps(3)}
   .gift-thumb:hover{transform:scale(1.15) rotate(-3deg)}
@@ -207,6 +260,7 @@
   @media (min-width:900px){
     main{max-width:1180px; display:grid; grid-template-columns:1fr 1fr; gap:18px; padding:18px 18px 0}
     .hero{grid-column:1 / -1; margin-bottom:0}
+    .hero h1{font-size:clamp(40px, 5vw, 56px)}
     .card{margin-bottom:0}
     .wide-desktop{grid-column:1 / -1}
     .topbar{max-width:1180px}
@@ -218,7 +272,7 @@
     .card.collapsed h2::after{content:" +"; float:right}
     .card.collapsed > :not(h2){display:none !important}
     body{padding-bottom:78px}
-    #mobile-nav{display:flex; position:fixed; left:0; right:0; bottom:0; z-index:60; background:#101018; border-top:3px solid #000; padding-bottom:env(safe-area-inset-bottom, 0px)}
+    #mobile-nav{display:flex; position:fixed; left:0; right:0; bottom:0; z-index:60; background:rgba(16,16,24,.82); -webkit-backdrop-filter:blur(12px) saturate(1.25); backdrop-filter:blur(12px) saturate(1.25); border-top:3px solid #000; padding-bottom:env(safe-area-inset-bottom, 0px)}
     #mobile-nav button{flex:1; width:auto; min-height:58px; padding:8px 2px 6px; background:none; border:none; box-shadow:none; color:#fff; font-family:"Press Start 2P", monospace; font-size:8px; line-height:1.5; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px}
     #mobile-nav button .nav-ico{font-size:20px; line-height:1}
     #mobile-nav button.active{color:var(--gold)}
@@ -280,7 +334,22 @@
   @keyframes twinkle{50%{opacity:.15}}
   footer{margin:0 0 28px; padding:18px 16px; border:4px solid #000; background:var(--paper); box-shadow:8px 8px 0 #000}
   footer h2{font-size:12px}
-  footer a{display:block; margin-top:12px; font-family:"Press Start 2P", monospace; font-size:10px; line-height:1.7; color:var(--red-dark)}
+  footer a{display:block; margin-top:12px; font-family:"Press Start 2P", monospace; font-size:10px; line-height:1.7; color:var(--red-dark); text-decoration:underline; text-underline-offset:3px}
+  footer a:hover, footer a:focus-visible{background:var(--gold); color:#101018; text-decoration:none}
+  /* ---- tinsel garland: the pixel translation of FLWRPWR's flowing ribbon.
+     Drifts on its own in steps and slides with scroll (via --scroll, set on
+     :root by the v47 motion layer). Sharp corners and hard shadow stay. ---- */
+  .tinsel{
+    grid-column:1 / -1; height:14px; margin:0 0 14px;
+    width:calc(100% + 160px); margin-left:-80px;
+    border-top:3px solid #000; border-bottom:3px solid #000;
+    background:repeating-linear-gradient(90deg, #e83800 0 12px, #f8d800 12px 24px, #00a800 24px 36px, #fff 36px 48px);
+    background-size:48px 100%;
+    box-shadow:4px 4px 0 #000;
+    animation:tinselDrift 9s steps(6) infinite;
+  }
+  @keyframes tinselDrift{to{background-position-x:48px}}
+  .ms-on .tinsel{translate:calc(var(--scroll,0) * -.12px * var(--par,1)) 0}
   .error{color:var(--red-dark); font-weight:700}
   .hidden{display:none}
   @media (max-width:420px){
@@ -318,6 +387,7 @@
     *, *::before, *::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
     html{scroll-behavior:auto}
     .sleigh{animation:none; transform:translateX(20px)}
+    .snow-monster, .snow-monster svg, .snow-monster .arm-l, .snow-monster .arm-r, .monster-ball{animation:none}
   }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -328,24 +398,6 @@
 <canvas id="snow-canvas" aria-hidden="true"></canvas>
 <div class="topbar" id="auth-topbar">
     <p id="auth-status" class="small">Log in with your email to vote, reveal, and edit your gift list.</p>
-    <div id="auth-form">
-      <label for="auth-email">Email</label>
-      <input id="auth-email" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" />
-      <button id="auth-send-button" class="hidden" type="button">Email me a code</button>
-      <div id="auth-code-row" class="hidden">
-        <label for="auth-code">8-digit code</label>
-        <input id="auth-code" type="text" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="12345678" />
-        <button id="auth-verify-button" type="button">Verify code</button>
-      </div>
-      <div id="auth-password-row">
-        <label for="auth-password">Password</label>
-        <input id="auth-password" type="password" maxlength="72" autocomplete="current-password" placeholder="Your password" />
-        <button id="auth-password-button" type="button">Log in with password</button>
-        <button id="auth-signup-button" class="link-button" type="button">New here? Create an account</button>
-        <button id="auth-forgot-button" class="link-button" type="button">Forgot password?</button>
-      </div>
-      <button id="auth-mode-button" class="secondary" type="button">Use an email code instead</button>
-    </div>
     <div id="auth-set-password" class="hidden">
       <label for="auth-new-password">Set a password for next time</label>
       <input id="auth-new-password" type="password" maxlength="72" autocomplete="new-password" placeholder="New password" />
@@ -353,11 +405,12 @@
     </div>
     <button id="auth-change-password" class="link-button hidden" type="button">Set or change password</button>
     <button id="auth-signout-button" class="secondary hidden" type="button">Log out</button>
-    <p id="auth-message" aria-live="polite"></p>
+    <p id="auth-top-message" aria-live="polite"></p>
 </div>
 <main>
   <section class="hero">
     <div class="moon" aria-hidden="true"></div>
+    <div class="snow-monster" aria-hidden="true"><svg viewBox="0 0 120 160" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="4" width="10" height="16" fill="#e8b800"/><rect x="32" y="0" width="6" height="6" fill="#f8d800"/><rect x="80" y="4" width="10" height="16" fill="#e8b800"/><rect x="82" y="0" width="6" height="6" fill="#f8d800"/><rect x="34" y="14" width="52" height="12" fill="#fff"/><rect x="26" y="24" width="68" height="30" fill="#fff"/><rect x="20" y="28" width="8" height="18" fill="#fff"/><rect x="92" y="28" width="8" height="18" fill="#fff"/><rect x="30" y="16" width="6" height="6" fill="#dfe6ff"/><rect x="84" y="16" width="6" height="6" fill="#dfe6ff"/><rect x="36" y="28" width="48" height="30" fill="#fff7e0"/><rect x="38" y="30" width="14" height="4" fill="#101018"/><rect x="68" y="30" width="14" height="4" fill="#101018"/><rect x="40" y="36" width="10" height="12" fill="#101018"/><rect x="70" y="36" width="10" height="12" fill="#101018"/><rect x="42" y="38" width="3" height="3" fill="#fff"/><rect x="72" y="38" width="3" height="3" fill="#fff"/><rect x="55" y="48" width="10" height="5" fill="#101018"/><rect x="46" y="53" width="28" height="5" fill="#101018"/><rect x="50" y="53" width="4" height="5" fill="#fff"/><rect x="66" y="53" width="4" height="5" fill="#fff"/><rect x="24" y="58" width="72" height="20" fill="#fff"/><rect x="18" y="74" width="84" height="28" fill="#fff"/><rect x="14" y="98" width="92" height="30" fill="#fff"/><rect x="18" y="124" width="84" height="18" fill="#fff"/><rect x="38" y="80" width="44" height="52" fill="#eef2ff"/><rect x="38" y="80" width="44" height="6" fill="#dfe6ff"/><rect x="98" y="80" width="8" height="44" fill="#dfe6ff"/><rect x="14" y="98" width="6" height="30" fill="#dfe6ff"/><rect x="24" y="78" width="6" height="6" fill="#dfe6ff"/><rect x="90" y="78" width="6" height="6" fill="#dfe6ff"/><rect x="20" y="102" width="6" height="6" fill="#dfe6ff"/><rect x="94" y="102" width="6" height="6" fill="#dfe6ff"/><g class="arm-l"><rect x="0" y="66" width="16" height="50" fill="#fff"/><rect x="0" y="110" width="16" height="12" fill="#dfe6ff"/><rect x="2" y="122" width="3" height="6" fill="#dfe6ff"/><rect x="7" y="122" width="3" height="6" fill="#dfe6ff"/><rect x="12" y="122" width="3" height="6" fill="#dfe6ff"/></g><g class="arm-r"><rect x="104" y="66" width="16" height="50" fill="#fff"/><rect x="104" y="110" width="16" height="12" fill="#dfe6ff"/><rect x="106" y="122" width="3" height="6" fill="#dfe6ff"/><rect x="111" y="122" width="3" height="6" fill="#dfe6ff"/><rect x="116" y="122" width="3" height="6" fill="#dfe6ff"/></g><rect x="22" y="140" width="26" height="14" fill="#dfe6ff"/><rect x="72" y="140" width="26" height="14" fill="#dfe6ff"/><rect x="24" y="150" width="5" height="4" fill="#fff"/><rect x="31" y="150" width="5" height="4" fill="#fff"/><rect x="38" y="150" width="5" height="4" fill="#fff"/><rect x="74" y="150" width="5" height="4" fill="#fff"/><rect x="81" y="150" width="5" height="4" fill="#fff"/><rect x="88" y="150" width="5" height="4" fill="#fff"/></svg><div class="monster-ball" aria-hidden="true"></div></div>
     <span class="twinkle-star" style="left:6%; top:12%"></span>
     <span class="twinkle-star gold" style="left:14%; top:38%"></span>
     <span class="twinkle-star" style="left:24%; top:8%"></span>
@@ -370,6 +423,14 @@
     <span class="twinkle-star" style="left:84%; top:38%"></span>
     <span class="twinkle-star gold" style="left:92%; top:22%"></span>
     <span class="twinkle-star" style="left:38%; top:48%"></span>
+    <span class="twinkle-star" style="left:38%; top:48%"></span>
+    <span class="twinkle-star gold big" style="left:20%; top:18%"></span>
+    <span class="twinkle-star tiny" style="left:36%; top:6%"></span>
+    <span class="twinkle-star tiny" style="left:56%; top:22%"></span>
+    <span class="twinkle-star gold big" style="left:72%; top:6%"></span>
+    <span class="twinkle-star tiny" style="left:96%; top:34%"></span>
+    <span class="twinkle-star tiny" style="left:8%; top:62%"></span>
+    <span class="twinkle-star tiny" style="left:48%; top:66%"></span>
     <h1><span id="hero-group-name" class="rainbow"></span><br />SECRET<br /><span class="red">SANTA</span></h1>
     <button id="start-button" type="button" class="start-button">Get started</button>
     <p id="hero-location" class="hero-location hidden"></p>
@@ -416,6 +477,7 @@
     <div class="elf-stage" aria-hidden="true">
       <div class="elf-duel left"><div class="elf-flinch flinch-l"><svg viewBox="0 0 34 44" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="2" width="10" height="6" fill="#00a800"/><rect x="20" y="0" width="4" height="4" fill="#f8d800"/><rect x="10" y="8" width="14" height="10" fill="#ffdbac"/><rect x="10" y="8" width="14" height="3" fill="#00a800"/><rect x="12" y="12" width="3" height="3" fill="#101018"/><rect x="19" y="12" width="3" height="3" fill="#101018"/><rect x="8" y="18" width="18" height="12" fill="#e83800"/><rect x="8" y="18" width="18" height="3" fill="#f8d800"/><rect x="6" y="20" width="4" height="8" fill="#e83800"/><rect x="24" y="20" width="4" height="8" fill="#e83800"/><rect x="11" y="30" width="5" height="10" fill="#101018"/><rect x="18" y="30" width="5" height="10" fill="#101018"/><rect x="9" y="40" width="7" height="3" fill="#7a3b12"/><rect x="18" y="40" width="7" height="3" fill="#7a3b12"/></svg></div></div>
       <div class="elf-duel right"><div class="elf-flinch flinch-r"><svg viewBox="0 0 34 44" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="2" width="10" height="6" fill="#00a800"/><rect x="20" y="0" width="4" height="4" fill="#f8d800"/><rect x="10" y="8" width="14" height="10" fill="#ffdbac"/><rect x="10" y="8" width="14" height="3" fill="#00a800"/><rect x="12" y="12" width="3" height="3" fill="#101018"/><rect x="19" y="12" width="3" height="3" fill="#101018"/><rect x="8" y="18" width="18" height="12" fill="#e83800"/><rect x="8" y="18" width="18" height="3" fill="#f8d800"/><rect x="6" y="20" width="4" height="8" fill="#e83800"/><rect x="24" y="20" width="4" height="8" fill="#e83800"/><rect x="11" y="30" width="5" height="10" fill="#101018"/><rect x="18" y="30" width="5" height="10" fill="#101018"/><rect x="9" y="40" width="7" height="3" fill="#7a3b12"/><rect x="18" y="40" width="7" height="3" fill="#7a3b12"/></svg></div></div>
+      <div class="penguin"><svg viewBox="0 0 24 30" xmlns="http://www.w3.org/2000/svg"><rect x="7" y="2" width="10" height="8" fill="#101018"/><rect x="9" y="4" width="2" height="2" fill="#fff"/><rect x="13" y="4" width="2" height="2" fill="#fff"/><rect x="10" y="5" width="1" height="1" fill="#101018"/><rect x="14" y="5" width="1" height="1" fill="#101018"/><rect x="10" y="7" width="4" height="3" fill="#ff8a00"/><rect x="6" y="8" width="12" height="18" fill="#101018"/><rect x="9" y="12" width="6" height="11" fill="#fff"/><rect x="9" y="12" width="6" height="2" fill="#dfe6ff"/><rect x="3" y="11" width="3" height="10" fill="#101018"/><rect x="18" y="11" width="3" height="10" fill="#101018"/><rect x="5" y="26" width="5" height="3" fill="#ff8a00"/><rect x="14" y="26" width="5" height="3" fill="#ff8a00"/></svg></div>
       <span class="snowball ball-a"></span>
       <span class="snowball ball-b"></span>
     </div>
@@ -425,10 +487,51 @@
       <g><rect x="590" y="22" width="28" height="8" fill="#005800"/><rect x="594" y="30" width="20" height="8" fill="#00a800"/><rect x="598" y="38" width="12" height="8" fill="#005800"/><rect x="600" y="46" width="8" height="12" fill="#7a3b12"/><rect x="602" y="16" width="4" height="6" fill="#f8d800"/></g>
       <g><rect x="520" y="38" width="16" height="16" fill="#e83800"/><rect x="520" y="38" width="16" height="4" fill="#f8d800"/><rect x="526" y="32" width="4" height="6" fill="#f8d800"/></g>
       <g><rect x="120" y="42" width="14" height="12" fill="#3b5bff"/><rect x="120" y="42" width="14" height="3" fill="#f8d800"/></g>
+      <g><rect x="176" y="44" width="20" height="14" fill="#fff"/><rect x="176" y="54" width="20" height="4" fill="#dfe6ff"/><rect x="179" y="32" width="14" height="12" fill="#fff"/><rect x="179" y="32" width="14" height="3" fill="#dfe6ff"/><rect x="181" y="22" width="10" height="10" fill="#fff"/><rect x="182" y="14" width="8" height="8" fill="#101018"/><rect x="179" y="21" width="14" height="3" fill="#101018"/><rect x="183" y="25" width="2" height="2" fill="#101018"/><rect x="187" y="25" width="2" height="2" fill="#101018"/><rect x="185" y="27" width="6" height="3" fill="#ff8a00"/><rect x="179" y="31" width="14" height="3" fill="#e83800"/><rect x="170" y="36" width="8" height="2" fill="#7a3b12"/><rect x="193" y="36" width="8" height="2" fill="#7a3b12"/><rect x="184" y="36" width="2" height="2" fill="#101018"/><rect x="184" y="40" width="2" height="2" fill="#101018"/></g>
+      <g><rect x="307" y="28" width="10" height="8" fill="#101018"/><rect x="309" y="30" width="2" height="2" fill="#fff"/><rect x="313" y="30" width="2" height="2" fill="#fff"/><rect x="310" y="31" width="1" height="1" fill="#101018"/><rect x="314" y="31" width="1" height="1" fill="#101018"/><rect x="310" y="33" width="4" height="3" fill="#ff8a00"/><rect x="306" y="34" width="12" height="18" fill="#101018"/><rect x="309" y="38" width="6" height="11" fill="#fff"/><rect x="303" y="37" width="3" height="10" fill="#101018"/><rect x="318" y="37" width="3" height="10" fill="#101018"/><rect x="305" y="52" width="5" height="3" fill="#ff8a00"/><rect x="314" y="52" width="5" height="3" fill="#ff8a00"/></g>
+      <g><rect x="420" y="24" width="12" height="6" fill="#fff"/><rect x="424" y="24" width="4" height="6" fill="#e83800"/><rect x="420" y="30" width="6" height="28" fill="#fff"/><rect x="420" y="36" width="6" height="4" fill="#e83800"/><rect x="420" y="44" width="6" height="4" fill="#e83800"/><rect x="420" y="52" width="6" height="4" fill="#e83800"/></g>
+      <g><rect x="460" y="44" width="16" height="14" fill="#f8d800"/><rect x="460" y="44" width="16" height="4" fill="#c8a800"/><rect x="466" y="44" width="4" height="14" fill="#e83800"/><rect x="464" y="40" width="8" height="4" fill="#e83800"/></g>
+      <g><rect x="90" y="46" width="14" height="12" fill="#3b5bff"/><rect x="90" y="46" width="14" height="3" fill="#f8d800"/><rect x="95" y="46" width="4" height="12" fill="#e83800"/><rect x="93" y="42" width="8" height="4" fill="#e83800"/></g>
     </svg>
   </section>
 
+  <div class="tinsel" aria-hidden="true"></div>
 
+  <section class="auth-card" id="auth-form" aria-labelledby="auth-heading">
+    <div class="auth-gift" aria-hidden="true">
+      <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+        <rect x="16" y="2" width="7" height="9" fill="#f8d800"/><rect x="25" y="2" width="7" height="9" fill="#f8d800"/>
+        <rect x="19" y="6" width="10" height="6" fill="#c8a800"/>
+        <rect x="5" y="11" width="38" height="9" fill="#e83800"/>
+        <rect x="21" y="11" width="6" height="9" fill="#f8d800"/>
+        <rect x="8" y="20" width="32" height="22" fill="#e83800"/>
+        <rect x="8" y="20" width="32" height="5" fill="#a81e00"/>
+        <rect x="21" y="20" width="6" height="22" fill="#f8d800"/>
+        <rect x="8" y="20" width="32" height="22" fill="none" stroke="#000" stroke-width="2"/>
+      </svg>
+    </div>
+    <p class="level">Ollie Molly's House · Dec 20</p>
+    <h2 id="auth-heading">Log in</h2>
+    <p class="auth-tag">Vote on the budget, reveal who you got, and edit your gift list.</p>
+    <label for="auth-email">Email</label>
+    <input id="auth-email" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" />
+    <div id="auth-password-row">
+      <label for="auth-password">Password</label>
+      <input id="auth-password" type="password" maxlength="72" autocomplete="current-password" placeholder="Your password" />
+      <button id="auth-password-button" type="button">Log in with password</button>
+      <div class="auth-links">
+        <button id="auth-signup-button" class="link-button" type="button">New here? Create an account</button>
+        <button id="auth-forgot-button" class="link-button" type="button">Forgot password?</button>
+      </div>
+    </div>
+    <div id="auth-link-row" class="hidden">
+      <p class="auth-steps">No password? No problem. We will email you a sign-in link. Tap it and you are in. The link works for 1 hour.</p>
+      <button id="auth-send-button" class="green" type="button">Email me a sign-in link</button>
+    </div>
+    <div class="auth-divider"><span>or</span></div>
+    <button id="auth-mode-button" class="secondary" type="button">Email me a sign-in link instead</button>
+    <p id="auth-message" aria-live="polite"></p>
+  </section>
 
   <section class="card" aria-labelledby="groups-heading">
     <h2 id="groups-heading">Groups</h2>
@@ -584,6 +687,15 @@
     <svg viewBox="0 0 52 64" xmlns="http://www.w3.org/2000/svg"><rect x="22" y="4" width="8" height="8" fill="#f8d800"/><rect x="16" y="12" width="20" height="10" fill="#005800"/><rect x="12" y="22" width="28" height="10" fill="#00a800"/><rect x="8" y="32" width="36" height="10" fill="#005800"/><rect x="20" y="42" width="12" height="14" fill="#7a3b12"/><rect class="tree-light" x="28" y="16" width="5" height="5" fill="#f8d800"/><rect class="tree-light" x="18" y="26" width="5" height="5" fill="#e83800"/><rect class="tree-light" x="30" y="36" width="5" height="5" fill="#fff"/></svg>
     <svg viewBox="0 0 52 64" xmlns="http://www.w3.org/2000/svg"><rect x="22" y="4" width="8" height="8" fill="#f8d800"/><rect x="16" y="12" width="20" height="10" fill="#005800"/><rect x="12" y="22" width="28" height="10" fill="#00a800"/><rect x="8" y="32" width="36" height="10" fill="#005800"/><rect x="20" y="42" width="12" height="14" fill="#7a3b12"/><rect class="tree-light" x="20" y="26" width="5" height="5" fill="#fff"/><rect class="tree-light" x="30" y="16" width="5" height="5" fill="#e83800"/><rect class="tree-light" x="24" y="36" width="5" height="5" fill="#f8d800"/></svg>
   </div>
+
+  <div class="tinsel" aria-hidden="true"></div>
+
+  <footer class="wide-desktop">
+    <h2>Secret Santa</h2>
+    <p class="small">Ollie Molly's House · Dec 20</p>
+    <a href="https://byyystudio.me/">Made by Byyy Studio ↗</a>
+    <a href="#">Back to top ↑</a>
+  </footer>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -812,7 +924,7 @@
     if (window.location.hash.indexOf("type=recovery") !== -1) {
       document.getElementById("auth-set-password").classList.remove("hidden");
       document.getElementById("auth-change-password").classList.add("hidden");
-      setMessage("auth-message", "Set your new password below.");
+      setMessage("auth-top-message", "Set your new password below.");
       if (window.history && window.history.replaceState) window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
     renderAll();
@@ -827,33 +939,16 @@
     if (state.myEmail && state.myName) refreshSearchRemaining();
   }
 
-  async function sendAuthCode() {
+  async function sendMagicLink() {
     var email = document.getElementById("auth-email").value.trim().toLowerCase();
     if (!email || email.indexOf("@") === -1) { setMessage("auth-message", "Type your email first.", true); return; }
     if (!supa) { setMessage("auth-message", "Login is not available right now. Try reloading the page.", true); return; }
     try {
       var res = await supa.auth.signInWithOtp({ email: email, options: { emailRedirectTo: "https://byyystudio.me/secret-santa/" } });
       if (res.error) throw res.error;
-      document.getElementById("auth-code-row").classList.remove("hidden");
-      setMessage("auth-message", "Code sent to " + email + ". It is 8 digits and works for 1 hour. You can also tap the link in the same email.");
+      setMessage("auth-message", "Sign-in link sent to " + email + ". Tap the link in your email to log in. It works for 1 hour.");
     } catch (err) {
-      setMessage("auth-message", (err && err.message) || "Could not send the code.", true);
-    }
-  }
-
-  async function verifyAuthCode() {
-    var email = document.getElementById("auth-email").value.trim().toLowerCase();
-    var token = document.getElementById("auth-code").value.trim();
-    if (token.length !== 8) { setMessage("auth-message", "The code is 8 digits.", true); return; }
-    if (!supa) { setMessage("auth-message", "Login is not available right now. Try reloading the page.", true); return; }
-    try {
-      var res = await supa.auth.verifyOtp({ email: email, token: token, type: "email" });
-      if (res.error) throw res.error;
-      document.getElementById("auth-code").value = "";
-      setMessage("auth-message", "");
-      await refreshAuth();
-    } catch (err) {
-      setMessage("auth-message", (err && err.message) || "That code did not work.", true);
+      setMessage("auth-message", (err && err.message) || "Could not send that link.", true);
     }
   }
 
@@ -861,11 +956,10 @@
 
   function setAuthMode(mode) {
     authMode = mode;
-    var code = mode === "code";
-    document.getElementById("auth-send-button").classList.toggle("hidden", !code);
-    document.getElementById("auth-code-row").classList.add("hidden");
-    document.getElementById("auth-password-row").classList.toggle("hidden", code);
-    document.getElementById("auth-mode-button").textContent = code ? "Use a password instead" : "Use an email code instead";
+    var link = mode === "link";
+    document.getElementById("auth-link-row").classList.toggle("hidden", !link);
+    document.getElementById("auth-password-row").classList.toggle("hidden", link);
+    document.getElementById("auth-mode-button").textContent = link ? "Use a password instead" : "Email me a sign-in link instead";
     setMessage("auth-message", "");
   }
 
@@ -916,17 +1010,17 @@
 
   async function setPassword() {
     var password = document.getElementById("auth-new-password").value;
-    if (password.length < 6) { setMessage("auth-message", "Pick a password with at least 6 characters.", true); return; }
-    if (!supa) { setMessage("auth-message", "Login is not available right now. Try reloading the page.", true); return; }
+    if (password.length < 6) { setMessage("auth-top-message", "Pick a password with at least 6 characters.", true); return; }
+    if (!supa) { setMessage("auth-top-message", "Login is not available right now. Try reloading the page.", true); return; }
     try {
       var res = await supa.auth.updateUser({ password: password });
       if (res.error) throw res.error;
       document.getElementById("auth-new-password").value = "";
       document.getElementById("auth-set-password").classList.add("hidden");
       document.getElementById("auth-change-password").classList.remove("hidden");
-      setMessage("auth-message", "Password saved — next time log in with your password.");
+      setMessage("auth-top-message", "Password saved. Next time log in with your password.");
     } catch (err) {
-      setMessage("auth-message", (err && err.message) || "Could not save that password.", true);
+      setMessage("auth-top-message", (err && err.message) || "Could not save that password.", true);
     }
   }
 
@@ -934,10 +1028,11 @@
     if (supa) await supa.auth.signOut();
     state.myEmail = null;
     state.myName = null;
-    document.getElementById("auth-code-row").classList.add("hidden");
+    setAuthMode("password");
     document.getElementById("auth-password").value = "";
     document.getElementById("auth-new-password").value = "";
     setMessage("auth-message", "");
+    setMessage("auth-top-message", "");
     renderAuth();
     renderAll();
   }
@@ -1323,7 +1418,11 @@
         btn.textContent = "Adding...";
         var ok = await addGiftDirect(it);
         if (ok) { btn.textContent = "Added"; }
-        else { btn.disabled = false; btn.textContent = "Add to my list"; }
+        else {
+          btn.disabled = false; btn.textContent = "Add to my list";
+          var fm = document.getElementById("finder-message");
+          if (fm) fm.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
       });
     });
   }
@@ -2210,7 +2309,8 @@
   document.getElementById("start-button").addEventListener("click", function () {
     var target = state.myEmail ? "join-heading" : "auth-heading";
     openCard(target);
-    document.getElementById(target).scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
+    var targetEl = document.getElementById(target);
+    if (targetEl) targetEl.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
     if (state.myEmail) document.getElementById("name-input").focus({ preventScroll: true });
     else document.getElementById("auth-email").focus({ preventScroll: true });
   });
@@ -2252,11 +2352,12 @@
     document.getElementById("buying-toggle-button").textContent = view.classList.contains("hidden") ? "Show all gift lists" : "Hide all gift lists";
     renderBuyingView();
   });
-  document.getElementById("auth-send-button").addEventListener("click", sendAuthCode);
-  document.getElementById("auth-verify-button").addEventListener("click", verifyAuthCode);
+  document.getElementById("auth-send-button").addEventListener("click", sendMagicLink);
   document.getElementById("auth-signout-button").addEventListener("click", signOutAuth);
-  document.getElementById("auth-mode-button").addEventListener("click", function () { setAuthMode(authMode === "code" ? "password" : "code"); });
+  document.getElementById("auth-mode-button").addEventListener("click", function () { setAuthMode(authMode === "link" ? "password" : "link"); });
   document.getElementById("auth-password-button").addEventListener("click", signInWithPassword);
+  document.getElementById("auth-email").addEventListener("keydown", function (e) { if (e.key === "Enter") { if (authMode === "link") sendMagicLink(); else document.getElementById("auth-password").focus(); } });
+  document.getElementById("auth-password").addEventListener("keydown", function (e) { if (e.key === "Enter") signInWithPassword(); });
   document.getElementById("auth-signup-button").addEventListener("click", signUpWithPassword);
   document.getElementById("auth-forgot-button").addEventListener("click", sendPasswordReset);
   document.getElementById("auth-set-password-button").addEventListener("click", setPassword);
@@ -2265,7 +2366,6 @@
     document.getElementById("auth-change-password").classList.add("hidden");
     document.getElementById("auth-new-password").focus();
   });
-  document.getElementById("auth-code").addEventListener("keydown", function (e) { if (e.key === "Enter") verifyAuthCode(); });
   document.addEventListener("error", function (e) {
     if (e.target && e.target.classList && e.target.classList.contains("gift-thumb")) e.target.style.display = "none";
   }, true);
@@ -2302,7 +2402,9 @@
   var ticking = false;
   function write(){
     ticking = false;
-    if (hero) hero.style.setProperty("--scroll", Math.min(window.scrollY, heroH).toFixed(1));
+    var s = Math.min(window.scrollY, heroH).toFixed(1);
+    if (hero) hero.style.setProperty("--scroll", s);
+    root.style.setProperty("--scroll", s);
   }
   window.addEventListener("scroll", function(){ if (!ticking){ ticking = true; requestAnimationFrame(write); } }, { passive:true });
   window.addEventListener("resize", function(){ heroH = hero ? hero.offsetHeight : 0; }, { passive:true });
