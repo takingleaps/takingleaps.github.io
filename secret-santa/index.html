@@ -512,7 +512,7 @@
     </div>
     <p class="level">Ollie Molly's House · Dec 20</p>
     <h2 id="auth-heading">Log in</h2>
-    <p class="auth-tag">Vote on the budget, reveal who you got, and edit your gift list.</p>
+    <p class="auth-tag">Vote on the date and budget, reveal who you got, and edit your gift list.</p>
     <label for="auth-email">Email</label>
     <input id="auth-email" type="email" maxlength="120" autocomplete="email" placeholder="you@example.com" />
     <div id="auth-password-row">
@@ -590,6 +590,8 @@
       <p class="plan-date"><strong id="plan-date"></strong></p>
       <p id="plan-text" class="small"></p>
     </div>
+    <h3 id="date-poll-heading">When should we do it?</h3>
+    <div id="date-poll"></div>
     <h3>What is the budget?</h3>
     <div id="budget-poll"></div>
     <label for="suggest-budget">Suggest a different budget</label>
@@ -1133,17 +1135,38 @@
     });
   }
 
+  // v55: January date vote. Fixed weekend options after Jan 13, 2027;
+  // any custom date vote already in the data also shows as an option.
+  function dateOptions() {
+    var dates = ["2027-01-16", "2027-01-17", "2027-01-23", "2027-01-24", "2027-01-30", "2027-01-31"];
+    var map = {};
+    dates.forEach(function (iso) { map[iso] = "custom:" + iso; });
+    state.votes.forEach(function (v) {
+      if (v.poll_id === "date" && v.option_id.indexOf("custom:") === 0) {
+        var iso = v.option_id.slice(7);
+        if (iso && !map[iso]) map[iso] = v.option_id;
+      }
+    });
+    return Object.keys(map).sort().map(function (iso) {
+      return { id: map[iso], label: formatEventDate(iso) };
+    });
+  }
+
   function renderPolls() {
     var settled = !!(state.group && state.group.event_date);
     document.getElementById("date-plan").classList.toggle("hidden", !settled);
     var pollH = document.getElementById("poll-heading");
-    var pollLabel = settled ? "The plan" : "Vote on the budget";
+    var pollLabel = settled ? "The plan" : "Vote";
     if (pollH.firstChild && pollH.firstChild.nodeType === 3) pollH.firstChild.nodeValue = pollLabel;
     else pollH.insertBefore(document.createTextNode(pollLabel), pollH.firstChild);
     if (settled) {
       document.getElementById("plan-date").textContent = formatEventDate(state.group.event_date);
       document.getElementById("plan-text").textContent = state.group.plan || state.group.location || "";
     }
+    var showDatePoll = !settled;
+    document.getElementById("date-poll-heading").classList.toggle("hidden", !showDatePoll);
+    document.getElementById("date-poll").classList.toggle("hidden", !showDatePoll);
+    if (showDatePoll) renderOnePoll("date", dateOptions(), "date-poll");
     renderOnePoll("budget", budgetOptionsWithCustoms(), "budget-poll");
     var canSuggest = state.connected && !!state.myName;
     document.getElementById("suggest-budget").disabled = !canSuggest;
