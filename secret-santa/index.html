@@ -590,7 +590,7 @@
       <p class="plan-date"><strong id="plan-date"></strong></p>
       <p id="plan-text" class="small"></p>
     </div>
-    <h3 id="date-poll-heading">When should we do it?</h3>
+    <h3 id="date-poll-heading">When should we do it? (pick all that work)</h3>
     <div id="date-poll"></div>
     <h3>What is the budget?</h3>
     <div id="budget-poll"></div>
@@ -1143,13 +1143,84 @@
     dates.forEach(function (iso) { map[iso] = "custom:" + iso; });
     state.votes.forEach(function (v) {
       if (v.poll_id === "date" && v.option_id.indexOf("custom:") === 0) {
-        var iso = v.option_id.slice(7);
-        if (iso && !map[iso]) map[iso] = v.option_id;
+        v.option_id.slice(7).split(",").forEach(function (iso) {
+          iso = iso.trim();
+          if (iso && !map[iso]) map[iso] = "custom:" + iso;
+        });
       }
     });
     return Object.keys(map).sort().map(function (iso) {
       return { id: map[iso], label: formatEventDate(iso) };
     });
+  }
+
+  // v56: the dates this voter picked, parsed from their one date-poll row.
+  function dateListFor(voter) {
+    var row = state.votes.find(function (v) { return v.poll_id === "date" && v.voter_name === voter; });
+    if (!row || row.option_id.indexOf("custom:") !== 0) return [];
+    return row.option_id.slice(7).split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  function dateVoteCount(iso) {
+    return state.votes.filter(function (v) {
+      if (v.poll_id !== "date") return false;
+      return dateListFor(v.voter_name).indexOf(iso) !== -1;
+    }).length;
+  }
+  function renderDatePoll() {
+    var voter = state.myName;
+    var options = dateOptions();
+    var mine = dateListFor(voter);
+    var voterNames = {};
+    state.votes.forEach(function (v) {
+      if (v.poll_id === "date" && dateListFor(v.voter_name).length) voterNames[v.voter_name] = true;
+    });
+    var total = Object.keys(voterNames).length;
+    if (!options.length) {
+      document.getElementById("date-poll").innerHTML = '<p class="small">No options yet.</p>';
+      return;
+    }
+    document.getElementById("date-poll").innerHTML = options.map(function (opt) {
+      var iso = opt.id.replace(/^custom:/, "");
+      var count = dateVoteCount(iso);
+      var pct = total ? Math.round((count / total) * 100) : 0;
+      var pressed = mine.indexOf(iso) !== -1 ? "true" : "false";
+      var names = state.votes.filter(function (v) {
+        return v.poll_id === "date" && dateListFor(v.voter_name).indexOf(iso) !== -1;
+      }).map(function (v) { return v.voter_name; });
+      var voters = names.length ? '<span class="poll-voters">' + names.map(function (n) {
+        return '<span class="voter-chip">' + avatarImg(avatarSeedFor(n), "sm") + esc(n) + "</span>";
+      }).join("") + '</span>' : '';
+      return '<button type="button" class="poll-option" aria-pressed="' + pressed +
+        '" data-option="' + opt.id + '"><span class="poll-meta"><span>' + esc(opt.label) +
+        "</span><span>" + count + " vote" + (count === 1 ? "" : "s") + " (" + pct + "%)</span></span>" +
+        '<span class="bar-track"><span class="bar-fill" style="width:' + pct + '%"></span></span>' + voters + '</button>';
+    }).join("");
+    document.getElementById("date-poll").querySelectorAll(".poll-option").forEach(function (btn) {
+      btn.addEventListener("click", function () { castDateVote(btn.dataset.option); });
+    });
+  }
+  async function castDateVote(optionId) {
+    if (!needGroup("poll-message")) return;
+    var voter = state.myName;
+    if (!voter) { setMessage("poll-message", "Log in and join the list first, then vote.", true); return; }
+    var iso = optionId.replace(/^custom:/, "");
+    var mine = dateListFor(voter);
+    var idx = mine.indexOf(iso);
+    if (idx !== -1) mine.splice(idx, 1);
+    else { mine.push(iso); mine.sort(); }
+    var newOptionId = "custom:" + mine.join(",");
+    try {
+      var res = await apiFetch("/poll_votes?on_conflict=voter_name,poll_id", {
+        method: "POST",
+        headers: { "Prefer": "resolution=merge-duplicates,return=representation" },
+        body: JSON.stringify({ voter_name: voter, poll_id: "date", option_id: newOptionId, group_id: state.group.id })
+      });
+      if (!res.ok) throw new Error("Could not save that date.");
+      setMessage("poll-message", mine.length ? "Date saved — tap more dates to add them, or tap one again to remove it." : "All dates removed.");
+      await loadAll();
+    } catch (err) {
+      setMessage("poll-message", err.message, true);
+    }
   }
 
   function renderPolls() {
@@ -1166,7 +1237,7 @@
     var showDatePoll = !settled;
     document.getElementById("date-poll-heading").classList.toggle("hidden", !showDatePoll);
     document.getElementById("date-poll").classList.toggle("hidden", !showDatePoll);
-    if (showDatePoll) renderOnePoll("date", dateOptions(), "date-poll");
+    if (showDatePoll) renderDatePoll();
     renderOnePoll("budget", budgetOptionsWithCustoms(), "budget-poll");
     var canSuggest = state.connected && !!state.myName;
     document.getElementById("suggest-budget").disabled = !canSuggest;
