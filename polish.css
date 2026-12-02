@@ -88,7 +88,13 @@ h3 { text-shadow: 0 0 18px rgba(55, 255, 0, .12); }
 @keyframes wire-flow { from { background-position: 0 100%; } to { background-position: 0 -100%; } }
 
 /* ---------- ticker: smooth, GPU-only, fades at the edges ---------- */
-.ticker { position: relative; margin: 22px 0 0; overflow: hidden; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: var(--soft-shadow); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+/* Mobile fix: the fade is wide (20%) so items fade to fully invisible well
+   before the pill edge — with the old 8% fade, text was still legible as it
+   crossed the edge and read as clipped on phones. */
+.ticker { position: relative; margin: 22px 0 0; overflow: hidden; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); box-shadow: var(--soft-shadow); -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent); }
+/* Mobile fix: the page section can never extend past the viewport, so the
+   ticker pill (or anything inside it) cannot cause horizontal overflow. */
+.page-shell { overflow-x: clip; }
 .ticker__track { display: flex; width: max-content; gap: 0; padding: 13px 0; animation: ticker 38s linear infinite; will-change: transform; }
 .ticker:hover .ticker__track { animation-play-state: paused; }
 .ticker__item { display: inline-flex; align-items: center; gap: 14px; padding: 0 22px; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: lowercase; white-space: nowrap; }
@@ -126,6 +132,11 @@ h3 { text-shadow: 0 0 18px rgba(55, 255, 0, .12); }
   .package { padding: 24px 20px; }
   .flow-lines { opacity: .4; }
   .ticker__track { animation-duration: 28s; }
+  /* Mobile fix: the top nav scrolls away on phones instead of sticking, so
+     content never slides under it and gets cut mid-line (the "See work"
+     button was half-hidden under the header). The bottom tab bar stays as
+     the persistent mobile nav. Desktop keeps the sticky nav. */
+  .site-nav { position: static; }
 }
 @media (prefers-reduced-motion: reduce) {
   .flow-lines .fl-run, .flow-lines g, .stack-node + .stack-node::before, .ticker__track { animation: none; }
