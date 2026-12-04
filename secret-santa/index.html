@@ -923,6 +923,7 @@
       if (me) state.myName = me.name;
     }
     renderAuth();
+    if (state.myEmail) loadMyGroups();
     if (window.location.hash.indexOf("type=recovery") !== -1) {
       document.getElementById("auth-set-password").classList.remove("hidden");
       document.getElementById("auth-change-password").classList.add("hidden");
@@ -1892,6 +1893,21 @@
     renderGroups();
   }
 
+  // v57: pull the groups this account created (any device) into "Your groups".
+  // The server lists them by login email, so a group made on your phone shows
+  // up on your laptop too. If the v57 SQL has not been run yet the call fails
+  // and the page just keeps the groups saved on this device — nothing breaks.
+  async function loadMyGroups() {
+    if (!supa || !state.myEmail) return;
+    try {
+      var res = await supa.rpc("list_my_groups");
+      if (res.error || !res.data) return;
+      res.data.forEach(function (row) {
+        if (row && row.slug && row.access_key) saveMyGroup({ slug: row.slug, name: row.name, key: row.access_key });
+      });
+    } catch (e) { /* local list only */ }
+  }
+
   async function loadGroup() {
     state.groups = readMyGroups();
     renderGroups();
@@ -1971,13 +1987,26 @@
     var base = slugify(name);
     if (!base) { setMessage("group-message", "Pick a name with letters or numbers.", true); return; }
     try {
-      var res = await apiFetch("/rpc/create_group", {
-        method: "POST",
-        body: JSON.stringify({ p_name: name, p_slug: base, p_created_by: state.myName || null })
-      });
-      if (!res.ok) throw new Error("Could not start that group. Try again.");
-      var created = await res.json();
-      var g = created[0];
+      // v57: create through the logged-in session (supa.rpc) so the server can
+      // link the group to this account (created_by_email). The anon call below
+      // is the fallback: the group still gets made, it just is not linked.
+      var g = null;
+      if (supa) {
+        try {
+          var rpc = await supa.rpc("create_group", { p_name: name, p_slug: base, p_created_by: state.myName || null });
+          if (!rpc.error && rpc.data && rpc.data.length) g = rpc.data[0];
+        } catch (e) { g = null; }
+      }
+      if (!g) {
+        var res = await apiFetch("/rpc/create_group", {
+          method: "POST",
+          body: JSON.stringify({ p_name: name, p_slug: base, p_created_by: state.myName || null })
+        });
+        if (!res.ok) throw new Error("Could not start that group. Try again.");
+        var created = await res.json();
+        g = created[0];
+      }
+      if (!g) throw new Error("Could not start that group. Try again.");
       saveMyGroup({ slug: g.slug, name: g.name, key: g.access_key });
       window.location.href = window.location.pathname + "?g=" + encodeURIComponent(g.slug) + "&k=" + encodeURIComponent(g.access_key);
     } catch (err) {
