@@ -191,6 +191,30 @@
       </div>
     </section>
 
+    <section id="highlighted" class="section highlighted-section" aria-labelledby="highlighted-title" data-nav-tint="55, 255, 0" data-nav-tint-light="22, 130, 59">
+      <div class="section-heading">
+        <h2 id="highlighted-title">HIGHLIGHTED CONCEPTS</h2>
+      </div>
+      <div class="work-grid" aria-label="Highlighted concepts">
+        <a class="work-card work-card--santa" href="https://byyystudio.me/secret-santa/">
+          <div class="work-image"><img src="work-secret-santa.jpg" loading="lazy" decoding="async" alt="Secret Santa page, retro 16-bit Christmas hero" /></div>
+          <div class="work-card__copy">
+            <span class="project-meta"><span>Live tool</span><span class="project-arrow">↗</span></span>
+            <h3>SECRET SANTA</h3>
+            <p>Run your own Secret Santa group: draw names, vote on the date, and build gift lists from Amazon.</p>
+          </div>
+        </a>
+        <button class="work-card work-card--sheldon" type="button" data-sheldon-open aria-haspopup="dialog">
+          <div class="work-image"><img src="work-sheldon-1.jpg" loading="lazy" decoding="async" alt="Sheldon Engineering concept 1, classic XP style" /></div>
+          <div class="work-card__copy">
+            <span class="project-meta"><span>Three concepts</span><span class="project-arrow">+</span></span>
+            <h3>SHELDON ENGINEERING CONCEPTS</h3>
+            <p>Three website directions for the same septic business. Tap to pick one.</p>
+          </div>
+        </button>
+      </div>
+    </section>
+
     <section id="packages" class="section packages-section" aria-labelledby="packages-title" data-nav-tint="55, 255, 0" data-nav-tint-light="22, 130, 59">
       <div class="section-heading">
         <h2 id="packages-title">PACKAGES</h2>
@@ -294,6 +318,31 @@
         <div class="work-panel__actions">
           <a class="button button--primary" data-work-panel-link target="_blank" rel="noopener noreferrer">Open live site</a>
           <button class="button" type="button" data-work-panel-close>Close details</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="concept-modal" data-sheldon-modal role="dialog" aria-modal="true" aria-labelledby="sheldon-modal-title" aria-hidden="true">
+    <div class="concept-modal__backdrop" data-sheldon-close></div>
+    <div class="concept-modal__panel" role="document">
+      <div class="concept-modal__bar"><span>sheldon // concepts</span><button class="concept-modal__close" type="button" data-sheldon-close aria-label="Close concept picker">×</button></div>
+      <div class="concept-modal__body">
+        <h2 id="sheldon-modal-title">PICK A SHELDON CONCEPT</h2>
+        <p>These are three different directions for the same business.</p>
+        <div class="concept-options">
+          <a class="concept-option" href="https://byyystudio.me/sheldon-engineering-concept-1/" target="_blank" rel="noopener noreferrer">
+            <div class="concept-option__image"><span class="concept-option__fallback">CLASSIC XP</span><img src="work-sheldon-1.jpg" decoding="async" alt="Sheldon Engineering concept 1, classic XP style" /></div>
+            <div class="concept-option__copy"><strong>Classic XP</strong><span>A minimalist Windows XP style site for a septic tank business, with the black and white Sheldon mark.</span></div>
+          </a>
+          <a class="concept-option" href="https://byyystudio.me/sheldon-engineering-concept-2/" target="_blank" rel="noopener noreferrer">
+            <div class="concept-option__image"><span class="concept-option__fallback">SERVICE-FIRST</span><img src="work-sheldon-2.jpg" decoding="async" alt="Sheldon Engineering concept 2, service-first" /></div>
+            <div class="concept-option__copy"><strong>Service-First</strong><span>A service-first site for a septic tank business, with the black and white Sheldon mark.</span></div>
+          </a>
+          <a class="concept-option" href="https://byyystudio.me/sheldon-engineering-concept-3/" target="_blank" rel="noopener noreferrer">
+            <div class="concept-option__image"><span class="concept-option__fallback">EDUCATION-FIRST</span><img src="work-sheldon-3.jpg" decoding="async" alt="Sheldon Engineering concept 3, education-first" /></div>
+            <div class="concept-option__copy"><strong>Education-First</strong><span>An education-first site for a septic tank business, with the black and white Sheldon mark.</span></div>
+          </a>
         </div>
       </div>
     </div>
